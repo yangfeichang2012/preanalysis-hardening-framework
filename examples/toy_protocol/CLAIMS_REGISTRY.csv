@@ -1,0 +1,6 @@
+claim_id,claim_text,quantity_or_estimand,supporting_artifact,supporting_value,does_NOT_support,evidence_class
+CL-01,The equivalence margin was fixed before the synthetic data were generated.,equivalence_margin,contract.json,0.25,Does not support any statement that 0.25 units is a meaningful margin outside this fixture.,contract_declaration
+CL-02,The shipped table holds twenty-four paired specimens.,n_pairs,data/measurements.csv,24,Does not support any statement that the values were measured; the generating recipe is recorded in contract.json.,synthetic_table
+CL-03,The sealed part of the plan has not changed since the freeze.,frozen_prefix_lines,gates/gate_spec.json,36,Does not support any statement about when the freeze happened; this fixture ships no timestamp token.,append_only_pin
+CL-04,Every recorded cross-interpreter difference rounds away at four decimal places.,global_max_abs_diff,env/CROSS_ENVIRONMENT.json,3.469446951953614e-17,Does not support platform independence; one operating-system family is recorded and two sensitivity re-runs were not compared.,cross_environment_fixture
+CL-05,The specification names the files that have to be present.,n_required_paths,gates/gate_spec.json,8,Does not support any statement about files that the declared exclusion policy removes from the tracked set.,specification_declaration

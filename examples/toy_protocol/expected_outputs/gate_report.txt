@@ -1,0 +1,105 @@
+PAHF 0.1.0 -- gate battery
+package:      toy_protocol
+spec version: 0.1.0
+
+FORMAT   gates=4  PASS=4  FAIL=0  SKIP=0
+NUMERIC  gates=3  PASS=2  FAIL=0  SKIP=1
+(verdict counts are reported per category and are never summed across categories)
+
+[PASS] F1_shipped_file_set_is_declared_once (format)
+  family:   file-manifest completeness
+  detail:   8 declared paths present and non-empty, no duplicates, no
+         undeclared tracked files; 8 of them are required by the
+         specification; the manifest SHA256SUMS.manifest is excluded from its
+         own tracked set
+  checks:   Every path declared in SHA256SUMS.manifest is present in the tree
+         and non-empty, every tracked file is declared, no path is declared
+         twice, and the eight paths the specification marks as required are
+         both present and declared.
+  silent:   It does not check file contents, only presence, non-emptiness and
+         declaration. It says nothing about SEAL.json or expected_outputs/,
+         which the exclude block removes from the tracked set, and nothing
+         about the manifest itself, which is excluded from its own tracked
+         set.
+
+[PASS] F2_recorded_digests_agree (format)
+  family:   digest and checksum agreement
+  detail:   8 of 8 recorded digests recomputed and in agreement; the manifest
+         digest sealed in SEAL.json matches
+  checks:   Every SHA-256 digest recorded in SHA256SUMS.manifest is recomputed
+         from the file it names and compared, and the manifest's own digest is
+         compared against the value sealed in SEAL.json.
+  silent:   It does not check that the manifest is complete; a file removed
+         from both the tree and the manifest leaves this gate green and is
+         caught by F1 instead. It does not establish when the seal was
+         written: no trusted timestamp is shipped with this fixture.
+
+[PASS] F3_wording_scan (format)
+  family:   wording banlist
+  detail:   7 banned phrasings absent from 3 scanned file(s); matching was
+         case-insensitive substring matching
+  checks:   None of the phrasings listed in WORDING_BANLIST.txt occurs in
+         PROTOCOL_BODY.md, README.md or CLAIMS_REGISTRY.csv, matched as
+         case-insensitive substrings line by line.
+  silent:   It does not check wording that is not on the list, and a sentence
+         can overstate a result without using any listed phrase. It does not
+         read files outside scan_paths, so the banlist file itself and every
+         other file in the package are unscanned.
+
+[PASS] F4_protocol_body_is_append_only (format)
+  family:   append-only body enforcement
+  detail:   the first 36 line(s) of PROTOCOL_BODY.md are unchanged since
+         freeze; 13 line(s) have been appended after the frozen prefix
+  checks:   The first thirty-six lines of PROTOCOL_BODY.md, terminators
+         included, still hash to the digest recorded at freeze time, and the
+         file has not been truncated above that prefix.
+  silent:   It does not check anything about the text appended after the
+         frozen prefix, which may say anything at all, including something
+         that contradicts the sealed text. It does not establish that the
+         prefix was frozen before the data were generated: ordering in time
+         needs a timestamp, and this fixture ships none.
+
+[PASS] N1_claim_registry_is_closed (numeric)
+  family:   claim-registry closure
+  detail:   5 claim(s), each with a non-empty does_NOT_support; every
+         supporting artefact is present and declared in SHA256SUMS.manifest; 5
+         distinct evidence class(es)
+  checks:   Every row of CLAIMS_REGISTRY.csv carries a non-empty
+         does_NOT_support cell, every claim_id is unique and non-empty, all
+         seven required columns are present, and every supporting_artifact
+         names a file that exists and is declared in SHA256SUMS.manifest.
+  silent:   It does not recompute any supporting_value from its artefact, so a
+         row can be closed and still record a number the artefact does not
+         contain. It does not judge whether a does_NOT_support sentence is
+         adequate, only that it is there.
+
+[PASS] N2_cross_interpreter_within_tolerance (numeric)
+  family:   cross-environment comparison against a declared tolerance
+  detail:   3 chunk(s) compared across 2 declared environments; largest
+         absolute difference 3.469446951953614e-17, in chunk
+         C1_specimens_S01_to_S08; that is at or below the declared tolerance
+         5e-05; 2 chunk(s) compared under a partial schema; 2 item(s) listed
+         as not compared and therefore outside this verdict
+  checks:   In env/CROSS_ENVIRONMENT.json every per-chunk maximum absolute
+         difference sits at or below the tolerance of five times ten to the
+         minus five that was declared in advance, the only column that differs
+         anywhere is the one already declared as drifting, and no chunk
+         reports a changed missing-value pattern.
+  silent:   It does not compare anything listed under not_compared, and two
+         sensitivity re-runs are listed there; a comparison that was not
+         performed is not evidence of agreement. It does not read the tables
+         themselves, only the comparison record. Agreement across the two
+         declared interpreters is not environment independence.
+
+[SKIP] N3_cross_operating_system_comparison (numeric)
+  family:   cross-environment comparison against a declared tolerance
+  detail:   skipped by design: no run under a second operating-system family
+         is shipped with this fixture, so the gate has no input; it is
+         declared rather than omitted because an absent gate is an invisible
+         coverage gap
+  checks:   The same tolerance comparison, applied to a re-run under a second
+         operating-system family recorded in env/CROSS_OPERATING_SYSTEM.json.
+  silent:   It checks nothing at all in this fixture. The gate is declared and
+         skipped so that the coverage gap is visible in the report rather than
+         absent from it, and no reader can mistake the two-interpreter
+         comparison in N2 for a cross-platform one.

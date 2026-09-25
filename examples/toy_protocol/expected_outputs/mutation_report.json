@@ -1,0 +1,381 @@
+{
+  "baseline": {
+    "format": {
+      "n_fail": 0,
+      "n_gates": 4,
+      "n_pass": 4,
+      "n_skip": 0
+    },
+    "numeric": {
+      "n_fail": 0,
+      "n_gates": 3,
+      "n_pass": 2,
+      "n_skip": 1
+    }
+  },
+  "cases": [
+    {
+      "as_specified": true,
+      "case_id": "F1_shipped_file_set_is_declared_once#01",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "file-manifest completeness",
+      "mutation": "delete the required file PROTOCOL_BODY.md",
+      "observed": "FAIL",
+      "recipe": "delete_a_required_file",
+      "target_gate": "F1_shipped_file_set_is_declared_once"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F1_shipped_file_set_is_declared_once#02",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "file-manifest completeness",
+      "mutation": "truncate the required file env/CROSS_ENVIRONMENT.json to zero bytes",
+      "observed": "FAIL",
+      "recipe": "empty_a_required_file",
+      "target_gate": "F1_shipped_file_set_is_declared_once"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F1_shipped_file_set_is_declared_once#03",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "file-manifest completeness",
+      "mutation": "add the tracked but undeclared file UNDECLARED_EXTRA.txt",
+      "observed": "FAIL",
+      "recipe": "add_an_undeclared_tracked_file",
+      "target_gate": "F1_shipped_file_set_is_declared_once"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F1_shipped_file_set_is_declared_once#04",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "file-manifest completeness",
+      "mutation": "remove the manifest entry for gates/gate_spec.json, leaving the file undeclared",
+      "observed": "FAIL",
+      "recipe": "drop_a_manifest_entry",
+      "target_gate": "F1_shipped_file_set_is_declared_once"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F1_shipped_file_set_is_declared_once#05",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "file-manifest completeness",
+      "mutation": "add __pycache__/ignored.pyc, which the exclusion policy removes from the tracked set",
+      "observed": "PASS",
+      "recipe": "add_a_file_under_an_excluded_directory",
+      "target_gate": "F1_shipped_file_set_is_declared_once"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F1_shipped_file_set_is_declared_once#06",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "file-manifest completeness",
+      "mutation": "insert a comment line and a blank line at the top of the manifest",
+      "observed": "PASS",
+      "recipe": "insert_a_comment_into_the_manifest",
+      "target_gate": "F1_shipped_file_set_is_declared_once"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F2_recorded_digests_agree#01",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "digest and checksum agreement",
+      "mutation": "change one character of the digest recorded for CLAIMS_REGISTRY.csv",
+      "observed": "FAIL",
+      "recipe": "flip_one_character_of_a_recorded_digest",
+      "target_gate": "F2_recorded_digests_agree"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F2_recorded_digests_agree#02",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "digest and checksum agreement",
+      "mutation": "append one space and a newline to the declared file PROTOCOL_BODY.md",
+      "observed": "FAIL",
+      "recipe": "change_the_content_of_a_declared_file",
+      "target_gate": "F2_recorded_digests_agree"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F2_recorded_digests_agree#03",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "digest and checksum agreement",
+      "mutation": "replace the manifest digest sealed in SEAL.json with a different digest",
+      "observed": "FAIL",
+      "recipe": "corrupt_the_sealed_manifest_digest",
+      "target_gate": "F2_recorded_digests_agree"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F2_recorded_digests_agree#04",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "digest and checksum agreement",
+      "mutation": "reset the modification time of CLAIMS_REGISTRY.csv without changing its content",
+      "observed": "PASS",
+      "recipe": "reset_a_modification_time",
+      "target_gate": "F2_recorded_digests_agree"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F2_recorded_digests_agree#05",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "digest and checksum agreement",
+      "mutation": "add the undeclared file UNDECLARED_EXTRA.txt, which this gate is not specified to notice",
+      "observed": "PASS",
+      "recipe": "add_an_undeclared_file",
+      "target_gate": "F2_recorded_digests_agree"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F3_wording_scan#01",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "wording banlist",
+      "mutation": "insert the banned phrasing 'proves that' into PROTOCOL_BODY.md",
+      "observed": "FAIL",
+      "recipe": "insert_a_banned_phrasing",
+      "target_gate": "F3_wording_scan"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F3_wording_scan#02",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "wording banlist",
+      "mutation": "insert the banned phrasing 'proves that' in upper case into PROTOCOL_BODY.md",
+      "observed": "FAIL",
+      "recipe": "insert_a_banned_phrasing_in_upper_case",
+      "target_gate": "F3_wording_scan"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F3_wording_scan#03",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "wording banlist",
+      "mutation": "append a paragraph that uses permitted wording to PROTOCOL_BODY.md",
+      "observed": "PASS",
+      "recipe": "append_permitted_wording",
+      "target_gate": "F3_wording_scan"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F3_wording_scan#04",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "wording banlist",
+      "mutation": "write the banned phrasing 'proves that' into NOT_SCANNED.txt, which is outside the declared scan list",
+      "observed": "PASS",
+      "recipe": "insert_a_banned_phrasing_outside_the_scan_list",
+      "target_gate": "F3_wording_scan"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F4_protocol_body_is_append_only#01",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "append-only body enforcement",
+      "mutation": "change one character on line 1 of PROTOCOL_BODY.md, inside the frozen prefix",
+      "observed": "FAIL",
+      "recipe": "edit_one_character_inside_the_frozen_prefix",
+      "target_gate": "F4_protocol_body_is_append_only"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F4_protocol_body_is_append_only#02",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "append-only body enforcement",
+      "mutation": "delete line 36 of PROTOCOL_BODY.md, the last line of the frozen prefix",
+      "observed": "FAIL",
+      "recipe": "delete_a_line_from_the_frozen_prefix",
+      "target_gate": "F4_protocol_body_is_append_only"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F4_protocol_body_is_append_only#03",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "append-only body enforcement",
+      "mutation": "truncate PROTOCOL_BODY.md to 18 line(s), above the frozen prefix of 36",
+      "observed": "FAIL",
+      "recipe": "truncate_the_body_above_the_frozen_prefix",
+      "target_gate": "F4_protocol_body_is_append_only"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F4_protocol_body_is_append_only#04",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "append-only body enforcement",
+      "mutation": "append a correction note after the frozen prefix of PROTOCOL_BODY.md",
+      "observed": "PASS",
+      "recipe": "append_after_the_frozen_prefix",
+      "target_gate": "F4_protocol_body_is_append_only"
+    },
+    {
+      "as_specified": true,
+      "case_id": "F4_protocol_body_is_append_only#05",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "append-only body enforcement",
+      "mutation": "append one blank line to the end of PROTOCOL_BODY.md",
+      "observed": "PASS",
+      "recipe": "append_a_blank_line_at_the_end",
+      "target_gate": "F4_protocol_body_is_append_only"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N1_claim_registry_is_closed#01",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "claim-registry closure",
+      "mutation": "blank the does_NOT_support cell of the first registered claim",
+      "observed": "FAIL",
+      "recipe": "blank_a_closure_cell",
+      "target_gate": "N1_claim_registry_is_closed"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N1_claim_registry_is_closed#02",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "claim-registry closure",
+      "mutation": "give two claims the same claim_id value",
+      "observed": "FAIL",
+      "recipe": "duplicate_a_claim_identifier",
+      "target_gate": "N1_claim_registry_is_closed"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N1_claim_registry_is_closed#03",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "claim-registry closure",
+      "mutation": "point the first claim at a supporting artefact that is not in the package",
+      "observed": "FAIL",
+      "recipe": "name_an_artefact_that_is_absent",
+      "target_gate": "N1_claim_registry_is_closed"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N1_claim_registry_is_closed#04",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "claim-registry closure",
+      "mutation": "remove the required column evidence_class from the registry header",
+      "observed": "FAIL",
+      "recipe": "drop_a_required_column",
+      "target_gate": "N1_claim_registry_is_closed"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N1_claim_registry_is_closed#05",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "claim-registry closure",
+      "mutation": "append a fully populated claim row that reuses an existing artefact",
+      "observed": "PASS",
+      "recipe": "append_a_fully_populated_claim",
+      "target_gate": "N1_claim_registry_is_closed"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N1_claim_registry_is_closed#06",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "claim-registry closure",
+      "mutation": "reverse the order of the claim rows",
+      "observed": "PASS",
+      "recipe": "reverse_the_row_order",
+      "target_gate": "N1_claim_registry_is_closed"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N2_cross_interpreter_within_tolerance#01",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "cross-environment comparison against a declared tolerance",
+      "mutation": "raise the maximum absolute difference for mean_difference_ci_halfwidth in chunk C1_specimens_S01_to_S08 to ten times the declared tolerance",
+      "observed": "FAIL",
+      "recipe": "exceed_the_declared_tolerance",
+      "target_gate": "N2_cross_interpreter_within_tolerance"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N2_cross_interpreter_within_tolerance#02",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "cross-environment comparison against a declared tolerance",
+      "mutation": "flag a missing-value pattern mismatch for mean_difference_ci_halfwidth in chunk C1_specimens_S01_to_S08",
+      "observed": "FAIL",
+      "recipe": "introduce_a_missing_value_pattern_mismatch",
+      "target_gate": "N2_cross_interpreter_within_tolerance"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N2_cross_interpreter_within_tolerance#03",
+      "class": "sensitivity",
+      "expected": "FAIL",
+      "family": "cross-environment comparison against a declared tolerance",
+      "mutation": "record a within-tolerance difference in chunk C1_specimens_S01_to_S08 for a column that was not declared as drifting",
+      "observed": "FAIL",
+      "recipe": "record_drift_in_an_undeclared_column",
+      "target_gate": "N2_cross_interpreter_within_tolerance"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N2_cross_interpreter_within_tolerance#04",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "cross-environment comparison against a declared tolerance",
+      "mutation": "halve the maximum absolute difference for mean_difference_ci_halfwidth in chunk C1_specimens_S01_to_S08, staying within tolerance",
+      "observed": "PASS",
+      "recipe": "reduce_a_difference_within_tolerance",
+      "target_gate": "N2_cross_interpreter_within_tolerance"
+    },
+    {
+      "as_specified": true,
+      "case_id": "N2_cross_interpreter_within_tolerance#05",
+      "class": "specificity",
+      "expected": "PASS",
+      "family": "cross-environment comparison against a declared tolerance",
+      "mutation": "add an item to the list of comparisons that were not performed, which widens the coverage gap without contradicting the tolerance",
+      "observed": "PASS",
+      "recipe": "widen_the_uncompared_set",
+      "target_gate": "N2_cross_interpreter_within_tolerance"
+    }
+  ],
+  "gates_covered": [
+    "F1_shipped_file_set_is_declared_once",
+    "F2_recorded_digests_agree",
+    "F3_wording_scan",
+    "F4_protocol_body_is_append_only",
+    "N1_claim_registry_is_closed",
+    "N2_cross_interpreter_within_tolerance"
+  ],
+  "n_as_specified": 31,
+  "n_cases": 31,
+  "n_gates_covered": 6,
+  "n_gates_in_spec": 7,
+  "n_not_applicable": 0,
+  "n_not_as_specified": 0,
+  "n_sensitivity": 19,
+  "n_specificity": 12,
+  "note": "only the target gate's verdict is asserted; a single defect often trips several gates, and requiring the others to stay green would test coupling rather than the gate under test",
+  "package_name": "toy_protocol",
+  "pahf_version": "0.1.0",
+  "source_tree_digest": "e4fe7020f9ab68a000f27d7acee420a49917c0db0cae8d7e626660ac07f3cd9b",
+  "source_tree_unmodified": true,
+  "spec_version": "0.1.0"
+}

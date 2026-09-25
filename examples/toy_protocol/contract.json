@@ -1,0 +1,27 @@
+{
+  "contract_version": "0.1.0",
+  "package_name": "toy_protocol",
+  "primary_estimand": "paired_mean_difference",
+  "design": {
+    "n_specimens": 24,
+    "n_pairs": 24,
+    "unit_of_analysis": "specimen",
+    "instruments": ["instrument_a", "instrument_b"]
+  },
+  "decision_rule": {
+    "equivalence_margin": 0.25,
+    "interval": "two-sided ninety-five per cent confidence interval for the mean paired difference",
+    "alpha": 0.05
+  },
+  "data": {
+    "table": "data/measurements.csv",
+    "is_synthetic": true,
+    "generator": "for i in 1..24: instrument_a = 10.0 + 0.5 * i; instrument_b = instrument_a + 0.20 + 0.01 * (((7 * i) % 5) - 2)",
+    "generator_note": "documented so that a reader can regenerate the table and confirm it records no measurement"
+  },
+  "cross_environment": {
+    "report": "env/CROSS_ENVIRONMENT.json",
+    "abs_tolerance": 5e-05,
+    "tolerance_note": "the largest difference that still rounds away at four decimal places"
+  }
+}

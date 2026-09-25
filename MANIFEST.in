@@ -1,0 +1,7 @@
+include LICENSE CITATION.cff
+recursive-include schema *.json
+recursive-include examples *
+recursive-include scripts *.py *.sh
+recursive-include tests *.py
+global-exclude *.pyc
+prune .venv

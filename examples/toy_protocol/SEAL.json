@@ -1,0 +1,6 @@
+{
+  "manifest": "SHA256SUMS.manifest",
+  "manifest_sha256": "d6b30b9f28dfc18b1b8234be3f3941488e2d0366969273a9aec6be7b3d323bc0",
+  "n_declared_paths": 8,
+  "note": "This file records the digest of SHA256SUMS.manifest. It is deliberately not listed inside that manifest: a manifest cannot record its own digest. In a real deposit this digest is what a trusted timestamp is taken over; this fixture ships no timestamp token."
+}

@@ -1,0 +1,131 @@
+{
+  "spec_version": "0.1.0",
+  "package_name": "toy_protocol",
+  "exclude": {
+    "dirs": [
+      ".git",
+      ".hg",
+      ".svn",
+      ".ipynb_checkpoints",
+      ".pytest_cache",
+      "__pycache__",
+      "expected_outputs"
+    ],
+    "suffixes": [".pyc", ".pyo"],
+    "paths": ["SEAL.json"]
+  },
+  "gates": [
+    {
+      "gate_id": "F1_shipped_file_set_is_declared_once",
+      "category": "format",
+      "family": "file-manifest completeness",
+      "checks": "Every path declared in SHA256SUMS.manifest is present in the tree and non-empty, every tracked file is declared, no path is declared twice, and the eight paths the specification marks as required are both present and declared.",
+      "does_not_check": "It does not check file contents, only presence, non-emptiness and declaration. It says nothing about SEAL.json or expected_outputs/, which the exclude block removes from the tracked set, and nothing about the manifest itself, which is excluded from its own tracked set.",
+      "params": {
+        "manifest": "SHA256SUMS.manifest",
+        "required_paths": [
+          "PROTOCOL_BODY.md",
+          "README.md",
+          "WORDING_BANLIST.txt",
+          "CLAIMS_REGISTRY.csv",
+          "contract.json",
+          "data/measurements.csv",
+          "env/CROSS_ENVIRONMENT.json",
+          "gates/gate_spec.json"
+        ],
+        "allow_empty_files": false
+      }
+    },
+    {
+      "gate_id": "F2_recorded_digests_agree",
+      "category": "format",
+      "family": "digest and checksum agreement",
+      "checks": "Every SHA-256 digest recorded in SHA256SUMS.manifest is recomputed from the file it names and compared, and the manifest's own digest is compared against the value sealed in SEAL.json.",
+      "does_not_check": "It does not check that the manifest is complete; a file removed from both the tree and the manifest leaves this gate green and is caught by F1 instead. It does not establish when the seal was written: no trusted timestamp is shipped with this fixture.",
+      "params": {
+        "manifest": "SHA256SUMS.manifest",
+        "seal": "SEAL.json",
+        "seal_digest_key": "manifest_sha256"
+      }
+    },
+    {
+      "gate_id": "F3_wording_scan",
+      "category": "format",
+      "family": "wording banlist",
+      "checks": "None of the phrasings listed in WORDING_BANLIST.txt occurs in PROTOCOL_BODY.md, README.md or CLAIMS_REGISTRY.csv, matched as case-insensitive substrings line by line.",
+      "does_not_check": "It does not check wording that is not on the list, and a sentence can overstate a result without using any listed phrase. It does not read files outside scan_paths, so the banlist file itself and every other file in the package are unscanned.",
+      "params": {
+        "banlist": "WORDING_BANLIST.txt",
+        "scan_paths": [
+          "PROTOCOL_BODY.md",
+          "README.md",
+          "CLAIMS_REGISTRY.csv"
+        ],
+        "case_sensitive": false
+      }
+    },
+    {
+      "gate_id": "F4_protocol_body_is_append_only",
+      "category": "format",
+      "family": "append-only body enforcement",
+      "checks": "The first thirty-six lines of PROTOCOL_BODY.md, terminators included, still hash to the digest recorded at freeze time, and the file has not been truncated above that prefix.",
+      "does_not_check": "It does not check anything about the text appended after the frozen prefix, which may say anything at all, including something that contradicts the sealed text. It does not establish that the prefix was frozen before the data were generated: ordering in time needs a timestamp, and this fixture ships none.",
+      "params": {
+        "file": "PROTOCOL_BODY.md",
+        "frozen_prefix_lines": 36,
+        "frozen_prefix_sha256": "1ffc7d2b6242882d47ce7d14906090d7c2b2d76426a918ed5e40f9cfff6d03a0"
+      }
+    },
+    {
+      "gate_id": "N1_claim_registry_is_closed",
+      "category": "numeric",
+      "family": "claim-registry closure",
+      "checks": "Every row of CLAIMS_REGISTRY.csv carries a non-empty does_NOT_support cell, every claim_id is unique and non-empty, all seven required columns are present, and every supporting_artifact names a file that exists and is declared in SHA256SUMS.manifest.",
+      "does_not_check": "It does not recompute any supporting_value from its artefact, so a row can be closed and still record a number the artefact does not contain. It does not judge whether a does_NOT_support sentence is adequate, only that it is there.",
+      "params": {
+        "registry": "CLAIMS_REGISTRY.csv",
+        "required_columns": [
+          "claim_id",
+          "claim_text",
+          "quantity_or_estimand",
+          "supporting_artifact",
+          "supporting_value",
+          "does_NOT_support",
+          "evidence_class"
+        ],
+        "closure_column": "does_NOT_support",
+        "artifact_column": "supporting_artifact",
+        "id_column": "claim_id",
+        "manifest": "SHA256SUMS.manifest"
+      }
+    },
+    {
+      "gate_id": "N2_cross_interpreter_within_tolerance",
+      "category": "numeric",
+      "family": "cross-environment comparison against a declared tolerance",
+      "checks": "In env/CROSS_ENVIRONMENT.json every per-chunk maximum absolute difference sits at or below the tolerance of five times ten to the minus five that was declared in advance, the only column that differs anywhere is the one already declared as drifting, and no chunk reports a changed missing-value pattern.",
+      "does_not_check": "It does not compare anything listed under not_compared, and two sensitivity re-runs are listed there; a comparison that was not performed is not evidence of agreement. It does not read the tables themselves, only the comparison record. Agreement across the two declared interpreters is not environment independence.",
+      "params": {
+        "report": "env/CROSS_ENVIRONMENT.json",
+        "abs_tolerance": 5e-05,
+        "expected_drifting_columns": ["mean_difference_ci_halfwidth"],
+        "require_nan_pattern_match": true
+      }
+    },
+    {
+      "gate_id": "N3_cross_operating_system_comparison",
+      "category": "numeric",
+      "family": "cross-environment comparison against a declared tolerance",
+      "checks": "The same tolerance comparison, applied to a re-run under a second operating-system family recorded in env/CROSS_OPERATING_SYSTEM.json.",
+      "does_not_check": "It checks nothing at all in this fixture. The gate is declared and skipped so that the coverage gap is visible in the report rather than absent from it, and no reader can mistake the two-interpreter comparison in N2 for a cross-platform one.",
+      "params": {
+        "report": "env/CROSS_OPERATING_SYSTEM.json",
+        "abs_tolerance": 5e-05,
+        "expected_drifting_columns": ["mean_difference_ci_halfwidth"]
+      },
+      "skip": {
+        "reason": "no run under a second operating-system family is shipped with this fixture, so the gate has no input; it is declared rather than omitted because an absent gate is an invisible coverage gap"
+      }
+    }
+  ]
+}

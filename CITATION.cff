@@ -1,0 +1,68 @@
+# Citation metadata for preanalysis-hardening-framework (PAHF).
+# Validated against the Citation File Format 1.2.0 schema.
+#
+# The software DOI will be added only after Zenodo issues it. Journal citation
+# metadata will be added only after acceptance; neither is inferred from the
+# distinct historical protocol deposit referenced below.
+
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "preanalysis-hardening-framework (PAHF): domain-independent gates for a machine-checkable pre-analysis protocol, validated by mutation testing"
+repository-code: "https://github.com/yangfeichang2012/preanalysis-hardening-framework"
+abstract: >-
+  A dependency-free Python engine that turns a pre-analysis protocol into a
+  machine-checkable object. It runs six domain-independent gate families over a
+  protocol package (file-manifest completeness; digest and checksum agreement; a
+  wording banlist; append-only body enforcement; claim-registry closure; and
+  cross-environment comparison against a declared tolerance), requires every gate
+  to emit a written statement of what it does not check, reports verdicts per
+  category without summing across categories, and validates the gates themselves
+  by mutation: defects are injected and the targeted gate must fail, benign
+  changes are injected and it must pass. Ships a self-contained toy protocol with
+  byte-comparable expected outputs and a standard-library test suite.
+type: software
+version: 0.1.0
+license: MIT
+# Both authors' software contributions are recorded from the user's statement
+# that each participated in all phases of this PAHF project. The earlier frozen
+# protocol deposit retains its own historical creator metadata unchanged.
+authors:
+  - given-names: Lang
+    family-names: Yang
+    affiliation: "China Japan Friendship Hospital"
+    orcid: "https://orcid.org/0009-0001-5478-2672"
+  - given-names: Xiao
+    family-names: Chen
+    affiliation: "National Cancer Center/National Clinical Research Center for Cancer/Cancer Hospital, Chinese Academy of Medical Sciences and Peking Union Medical College"
+keywords:
+  - pre-analysis plan
+  - preregistration
+  - computational reproducibility
+  - mutation testing
+  - research software testing
+  - trusted timestamping
+  - provenance
+  - research software engineering
+# No `identifiers` block is declared. Citation generators treat that block as an
+# identifier OF THIS SOFTWARE, and this software has no DOI until release. The
+# concept DOI of the archived protocol package that motivated it appears below,
+# under `references`, where it is unambiguously a related work rather than a
+# release of this repository.
+references:
+  - type: data
+    title: "Pre-analysis protocol v2.4.0 (amendments 1-2): paired within-patient intercept shift of an organ-tropism score in pancreatic cancer liver metastasis"
+    authors:
+      - given-names: Lang
+        family-names: Yang
+        affiliation: "China Japan Friendship Hospital"
+        orcid: "https://orcid.org/0009-0001-5478-2672"
+    doi: "10.5281/zenodo.21858511"
+    year: 2026
+    publisher:
+      name: Zenodo
+    license: CC-BY-4.0
+    notes: >-
+      The frozen, RFC 3161 time-stamped protocol package from which the six
+      domain-independent gate families in this repository were extracted. That
+      package is immutable by design and was not modified in the course of
+      building this software.

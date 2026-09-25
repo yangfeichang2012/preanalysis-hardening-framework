@@ -1,0 +1,95 @@
+{
+  "fixture_note": "This file is synthetic. It records no run that was ever performed. It exists to show the shape a cross-environment comparison record takes, and to give the sixth gate family an input with a declared tolerance, an expected drifting column, a partial-schema case and a coverage gap.",
+  "is_synthetic": true,
+  "comparison": "the deposited per-chunk tables against a re-run of the same code under an older interpreter",
+  "environments": {
+    "production": {
+      "python_version": "3.11.13",
+      "third_party_libraries": "none; standard library only",
+      "machines": ["worker-a"]
+    },
+    "older_interpreter": {
+      "python_version": "3.9.18",
+      "third_party_libraries": "none; standard library only",
+      "machines": ["worker-b"]
+    }
+  },
+  "drifting_column": {
+    "name": "mean_difference_ci_halfwidth",
+    "origin": "statistics.NormalDist().inv_cdf, called once per chunk",
+    "why_it_drifts": "the quantile is evaluated in floating point and the last bits of the result are not fixed across interpreter builds",
+    "appears_in_headline_artefact": false
+  },
+  "chunk_comparisons": [
+    {
+      "chunk": "C1_specimens_S01_to_S08",
+      "n_rows": 8,
+      "schema_is_partial": true,
+      "n_columns_deposited": 5,
+      "n_columns_in_rerun": 4,
+      "n_columns_compared": 4,
+      "byte_identical": false,
+      "columns_differing": {
+        "mean_difference_ci_halfwidth": {
+          "max_abs_diff": 3.469446951953614e-17,
+          "max_rel_diff": 1.7347234759768071e-15,
+          "equal_after_rounding_to_4dp": true,
+          "nan_mismatch": false
+        }
+      }
+    },
+    {
+      "chunk": "C2_specimens_S09_to_S16",
+      "n_rows": 8,
+      "schema_is_partial": true,
+      "n_columns_deposited": 5,
+      "n_columns_in_rerun": 4,
+      "n_columns_compared": 4,
+      "byte_identical": false,
+      "columns_differing": {
+        "mean_difference_ci_halfwidth": {
+          "max_abs_diff": 6.938893903907228e-18,
+          "max_rel_diff": 3.4694469519536142e-16,
+          "equal_after_rounding_to_4dp": true,
+          "nan_mismatch": false
+        }
+      }
+    },
+    {
+      "chunk": "C3_specimens_S17_to_S24",
+      "n_rows": 8,
+      "schema_is_partial": false,
+      "n_columns_deposited": 5,
+      "n_columns_in_rerun": 5,
+      "n_columns_compared": 5,
+      "byte_identical": false,
+      "columns_differing": {
+        "mean_difference_ci_halfwidth": {
+          "max_abs_diff": 1.3877787807814457e-17,
+          "max_rel_diff": 6.938893903907228e-16,
+          "equal_after_rounding_to_4dp": true,
+          "nan_mismatch": false
+        }
+      }
+    }
+  ],
+  "columns_only_in_deposited_run": ["rate_practically_equivalent"],
+  "not_compared": [
+    "sensitivity_rerun_at_margin_0p20",
+    "sensitivity_rerun_at_margin_0p30"
+  ],
+  "summary_across_chunks": {
+    "n_chunks_compared": 3,
+    "n_chunks_with_partial_schema": 2,
+    "every_difference_vanishes_at_4dp": true,
+    "no_nan_pattern_mismatch_anywhere": true,
+    "global_max_abs_diff": 3.469446951953614e-17,
+    "global_max_abs_diff_chunk": "C1_specimens_S01_to_S08"
+  },
+  "what_this_does_not_establish": [
+    "It does not establish platform independence. Two interpreters of the same operating-system family are recorded here; no Windows or macOS run is.",
+    "It does not establish agreement for the two sensitivity re-runs listed under not_compared. A comparison that was not performed is not evidence of agreement.",
+    "It does not establish that the two partial-schema chunks agree on the column that only the deposited run produced. That column was outside the comparison.",
+    "It does not establish anything about a real analysis. Every value in this file is a fixture."
+  ]
+}

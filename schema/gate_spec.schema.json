@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/pahf/schema/gate_spec.schema.json",
+  "title": "PAHF gate specification",
+  "description": "Structure of gates/gate_spec.json. This document is for external validators and editors. The package does not read it: pahf.spec performs an independent validation using the standard library only, because an integrity framework that cannot check its own specification without a third-party validator has an integrity claim it cannot honour once that validator stops resolving. The two are kept in agreement by tests/test_schema_agrees_with_validator.py.",
+  "type": "object",
+  "required": ["spec_version", "package_name", "gates"],
+  "additionalProperties": false,
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of this specification, not of the package under test."
+    },
+    "package_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exclude": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the tracked file set leaves out. Declared here so that no gate silently ignores a file.",
+      "properties": {
+        "dirs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Directory names pruned at any depth."
+        },
+        "suffixes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Individual relative paths outside the tracked set, such as a seal that cannot be listed in the manifest it seals."
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/gate" }
+    }
+  },
+  "$defs": {
+    "family": {
+      "type": "string",
+      "enum": [
+        "file-manifest completeness",
+        "digest and checksum agreement",
+        "wording banlist",
+        "append-only body enforcement",
+        "claim-registry closure",
+        "cross-environment comparison against a declared tolerance"
+      ],
+      "description": "The six domain-independent gate families. The implementation is selected by family, not by gate_id, so a project may use its own numbering."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonEmptyStringArray": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "gate": {
+      "type": "object",
+      "required": ["gate_id", "category", "family", "checks", "does_not_check"],
+      "additionalProperties": false,
+      "properties": {
+        "gate_id": { "type": "string", "minLength": 1 },
+        "category": {
+          "type": "string",
+          "enum": ["format", "numeric"],
+          "description": "Verdict counts are reported per category and are never summed across categories."
+        },
+        "family": { "$ref": "#/$defs/family" },
+        "checks": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What this gate establishes when it passes."
+        },
+        "does_not_check": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "pattern": "^\\s*([-]{1,2}|[Nn]/?[Aa]|[Nn][Oo][Nn][Ee]|[Nn][Ii][Ll]|[Tt][Bb][Dd]|[Tt][Oo][Dd][Oo]|[Uu][Nn][Kk][Nn][Oo][Ww][Nn]|\\?)?\\.*\\s*$"
+          },
+          "description": "What this gate is silent about. A placeholder is rejected: a gate whose boundary is undeclared is the failure mode this framework exists to remove."
+        },
+        "params": { "type": "object" },
+        "skip": {
+          "type": "object",
+          "required": ["reason"],
+          "additionalProperties": false,
+          "properties": {
+            "reason": { "type": "string", "minLength": 1 }
+          },
+          "description": "Present when the gate is declared but has no input. A declared skip is a visible coverage gap; an omitted gate is an invisible one."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "family": { "const": "file-manifest completeness" } },
+            "required": ["family"]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "required": ["manifest", "required_paths"],
+                "properties": {
+                  "manifest": { "type": "string", "minLength": 1 },
+                  "required_paths": { "$ref": "#/$defs/nonEmptyStringArray" },
+                  "allow_empty_files": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "family": { "const": "digest and checksum agreement" } },
+            "required": ["family"]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "required": ["manifest"],
+                "properties": {
+                  "manifest": { "type": "string", "minLength": 1 },
+                  "seal": { "type": "string", "minLength": 1 },
+                  "seal_digest_key": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "family": { "const": "wording banlist" } },
+            "required": ["family"]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "required": ["banlist", "scan_paths"],
+                "properties": {
+                  "banlist": { "type": "string", "minLength": 1 },
+                  "scan_paths": { "$ref": "#/$defs/nonEmptyStringArray" },
+                  "case_sensitive": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "family": { "const": "append-only body enforcement" } },
+            "required": ["family"]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "required": ["file", "frozen_prefix_lines", "frozen_prefix_sha256"],
+                "properties": {
+                  "file": { "type": "string", "minLength": 1 },
+                  "frozen_prefix_lines": { "type": "integer", "minimum": 1 },
+                  "frozen_prefix_sha256": { "$ref": "#/$defs/sha256" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "family": { "const": "claim-registry closure" } },
+            "required": ["family"]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "required": [
+                  "registry",
+                  "required_columns",
+                  "closure_column",
+                  "artifact_column"
+                ],
+                "properties": {
+                  "registry": { "type": "string", "minLength": 1 },
+                  "required_columns": { "$ref": "#/$defs/nonEmptyStringArray" },
+                  "closure_column": { "type": "string", "minLength": 1 },
+                  "artifact_column": { "type": "string", "minLength": 1 },
+                  "id_column": { "type": "string", "minLength": 1 },
+                  "manifest": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "const": "cross-environment comparison against a declared tolerance"
+              }
+            },
+            "required": ["family"]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "required": ["report", "abs_tolerance", "expected_drifting_columns"],
+                "properties": {
+                  "report": { "type": "string", "minLength": 1 },
+                  "abs_tolerance": { "type": "number", "exclusiveMinimum": 0 },
+                  "expected_drifting_columns": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 }
+                  },
+                  "require_nan_pattern_match": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

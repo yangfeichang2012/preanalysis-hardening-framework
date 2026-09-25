@@ -1,0 +1,118 @@
+PAHF 0.1.0 -- mutation validation of the gates
+package:      toy_protocol
+spec version: 0.1.0
+
+cases=31  sensitivity=19  specificity=12  as_specified=31  not_as_specified=0  not_applicable=0
+source tree unmodified: true
+
+gates covered by at least one case: 6 of 7
+
+case                               class        expected  observed  as specified
+--------------------------------------------------------------------------------
+F1_shipped_file_set_is_declared_once#01 sensitivity  FAIL      FAIL      true
+F1_shipped_file_set_is_declared_once#02 sensitivity  FAIL      FAIL      true
+F1_shipped_file_set_is_declared_once#03 sensitivity  FAIL      FAIL      true
+F1_shipped_file_set_is_declared_once#04 sensitivity  FAIL      FAIL      true
+F1_shipped_file_set_is_declared_once#05 specificity  PASS      PASS      true
+F1_shipped_file_set_is_declared_once#06 specificity  PASS      PASS      true
+F2_recorded_digests_agree#01       sensitivity  FAIL      FAIL      true
+F2_recorded_digests_agree#02       sensitivity  FAIL      FAIL      true
+F2_recorded_digests_agree#03       sensitivity  FAIL      FAIL      true
+F2_recorded_digests_agree#04       specificity  PASS      PASS      true
+F2_recorded_digests_agree#05       specificity  PASS      PASS      true
+F3_wording_scan#01                 sensitivity  FAIL      FAIL      true
+F3_wording_scan#02                 sensitivity  FAIL      FAIL      true
+F3_wording_scan#03                 specificity  PASS      PASS      true
+F3_wording_scan#04                 specificity  PASS      PASS      true
+F4_protocol_body_is_append_only#01 sensitivity  FAIL      FAIL      true
+F4_protocol_body_is_append_only#02 sensitivity  FAIL      FAIL      true
+F4_protocol_body_is_append_only#03 sensitivity  FAIL      FAIL      true
+F4_protocol_body_is_append_only#04 specificity  PASS      PASS      true
+F4_protocol_body_is_append_only#05 specificity  PASS      PASS      true
+N1_claim_registry_is_closed#01     sensitivity  FAIL      FAIL      true
+N1_claim_registry_is_closed#02     sensitivity  FAIL      FAIL      true
+N1_claim_registry_is_closed#03     sensitivity  FAIL      FAIL      true
+N1_claim_registry_is_closed#04     sensitivity  FAIL      FAIL      true
+N1_claim_registry_is_closed#05     specificity  PASS      PASS      true
+N1_claim_registry_is_closed#06     specificity  PASS      PASS      true
+N2_cross_interpreter_within_tolerance#01 sensitivity  FAIL      FAIL      true
+N2_cross_interpreter_within_tolerance#02 sensitivity  FAIL      FAIL      true
+N2_cross_interpreter_within_tolerance#03 sensitivity  FAIL      FAIL      true
+N2_cross_interpreter_within_tolerance#04 specificity  PASS      PASS      true
+N2_cross_interpreter_within_tolerance#05 specificity  PASS      PASS      true
+
+mutation catalogue
+------------------
+F1_shipped_file_set_is_declared_once#01  delete the required file
+                                   PROTOCOL_BODY.md
+F1_shipped_file_set_is_declared_once#02  truncate the required file
+                                   env/CROSS_ENVIRONMENT.json to zero bytes
+F1_shipped_file_set_is_declared_once#03  add the tracked but undeclared file
+                                   UNDECLARED_EXTRA.txt
+F1_shipped_file_set_is_declared_once#04  remove the manifest entry for
+                                   gates/gate_spec.json, leaving the file
+                                   undeclared
+F1_shipped_file_set_is_declared_once#05  add __pycache__/ignored.pyc, which
+                                   the exclusion policy removes from the
+                                   tracked set
+F1_shipped_file_set_is_declared_once#06  insert a comment line and a blank
+                                   line at the top of the manifest
+F2_recorded_digests_agree#01        change one character of the digest
+                                   recorded for CLAIMS_REGISTRY.csv
+F2_recorded_digests_agree#02        append one space and a newline to the
+                                   declared file PROTOCOL_BODY.md
+F2_recorded_digests_agree#03        replace the manifest digest sealed in
+                                   SEAL.json with a different digest
+F2_recorded_digests_agree#04        reset the modification time of
+                                   CLAIMS_REGISTRY.csv without changing its
+                                   content
+F2_recorded_digests_agree#05        add the undeclared file
+                                   UNDECLARED_EXTRA.txt, which this gate is
+                                   not specified to notice
+F3_wording_scan#01                  insert the banned phrasing 'proves that'
+                                   into PROTOCOL_BODY.md
+F3_wording_scan#02                  insert the banned phrasing 'proves that'
+                                   in upper case into PROTOCOL_BODY.md
+F3_wording_scan#03                  append a paragraph that uses permitted
+                                   wording to PROTOCOL_BODY.md
+F3_wording_scan#04                  write the banned phrasing 'proves that'
+                                   into NOT_SCANNED.txt, which is outside the
+                                   declared scan list
+F4_protocol_body_is_append_only#01  change one character on line 1 of
+                                   PROTOCOL_BODY.md, inside the frozen prefix
+F4_protocol_body_is_append_only#02  delete line 36 of PROTOCOL_BODY.md, the
+                                   last line of the frozen prefix
+F4_protocol_body_is_append_only#03  truncate PROTOCOL_BODY.md to 18 line(s),
+                                   above the frozen prefix of 36
+F4_protocol_body_is_append_only#04  append a correction note after the frozen
+                                   prefix of PROTOCOL_BODY.md
+F4_protocol_body_is_append_only#05  append one blank line to the end of
+                                   PROTOCOL_BODY.md
+N1_claim_registry_is_closed#01      blank the does_NOT_support cell of the
+                                   first registered claim
+N1_claim_registry_is_closed#02      give two claims the same claim_id value
+N1_claim_registry_is_closed#03      point the first claim at a supporting
+                                   artefact that is not in the package
+N1_claim_registry_is_closed#04      remove the required column evidence_class
+                                   from the registry header
+N1_claim_registry_is_closed#05      append a fully populated claim row that
+                                   reuses an existing artefact
+N1_claim_registry_is_closed#06      reverse the order of the claim rows
+N2_cross_interpreter_within_tolerance#01  raise the maximum absolute
+                                   difference for mean_difference_ci_halfwidth
+                                   in chunk C1_specimens_S01_to_S08 to ten
+                                   times the declared tolerance
+N2_cross_interpreter_within_tolerance#02  flag a missing-value pattern
+                                   mismatch for mean_difference_ci_halfwidth
+                                   in chunk C1_specimens_S01_to_S08
+N2_cross_interpreter_within_tolerance#03  record a within-tolerance difference
+                                   in chunk C1_specimens_S01_to_S08 for a
+                                   column that was not declared as drifting
+N2_cross_interpreter_within_tolerance#04  halve the maximum absolute
+                                   difference for mean_difference_ci_halfwidth
+                                   in chunk C1_specimens_S01_to_S08, staying
+                                   within tolerance
+N2_cross_interpreter_within_tolerance#05  add an item to the list of
+                                   comparisons that were not performed, which
+                                   widens the coverage gap without
+                                   contradicting the tolerance
