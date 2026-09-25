@@ -180,7 +180,7 @@ Stated in the same spirit the gates are: naming the boundary is part of the tool
 
 - **Project name:** preanalysis-hardening-framework (PAHF)
 - **Project home page:** https://github.com/yangfeichang2012/preanalysis-hardening-framework
-- **Operating system(s):** Locally tested on Windows 11 and WSL Linux on the same physical machine. A remote Linux/Windows/macOS CI matrix is configured but must be checked on GitHub before claiming remote success.
+- **Operating system(s):** Locally tested on Windows 11 and WSL Linux on the same physical machine. The public [GitHub Actions run 36159287581](https://github.com/yangfeichang2012/preanalysis-hardening-framework/actions/runs/36159287581) passed the remote Linux/Windows/macOS × Python 3.9/3.12/3.13 matrix and the cross-cell comparison, with nine evidence artifacts. This is remote software testing, not independent scientific adoption.
 - **Programming language:** Python 3.9 or later; local tests covered CPython 3.12.10 on Windows and 3.10.12 on WSL Linux.
 - **Other requirements:** None. Standard library only; the gate engine's third-party dependency count is `none`
 - **License:** MIT
@@ -311,7 +311,7 @@ sh scripts/reproduce_expected_outputs.sh --write   # 然后提交那四份报告
 
 - **项目名称（Project name）：**preanalysis-hardening-framework（PAHF）
 - **项目主页（Project home page）：**https://github.com/yangfeichang2012/preanalysis-hardening-framework
-- **操作系统（Operating system(s)）：**已在同一物理机器的 Windows 11 和 WSL Linux 本地测试。Linux/Windows/macOS 远程 CI 矩阵已配置，但须以 GitHub 实际运行结果为准。
+- **操作系统（Operating system(s)）：**已在同一物理机器的 Windows 11 和 WSL Linux 本地测试。[GitHub Actions 运行 36159287581](https://github.com/yangfeichang2012/preanalysis-hardening-framework/actions/runs/36159287581) 的 Linux/Windows/macOS × Python 3.9/3.12/3.13 九格及跨格核对均已通过，并有九份证据 artifact。这是远程软件测试，不是独立科研采用。
 - **编程语言（Programming language）：**Python 3.9 及以上；本地测试使用 Windows CPython 3.12.10 和 WSL Linux CPython 3.10.12。
 - **其他依赖（Other requirements）：**无。仅使用标准库；门引擎的第三方依赖数为 `none`
 - **许可（License）：**MIT
