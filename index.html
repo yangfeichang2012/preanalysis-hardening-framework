@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PAHF · Research claim checker</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#142e40;--muted:#526775;--line:#d5e0e4;--teal:#006960;--warn:#99500a;--pale:#f1f6f7}
+body{margin:0;background:white;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,"Microsoft YaHei",sans-serif}
+.wrap{width:min(1120px,88%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.intro,.line,.tabs,.actions,footer,button,.local,#summary,.item{display:flex;align-items:center}
+.bar{height:76px;gap:26px}
+.brand,h1,h2{font-family:Georgia,"Times New Roman","Songti SC",serif}
+.brand{font-size:28px;font-weight:700;letter-spacing:-1px}
+.expanded{font-size:14px;color:var(--muted);border-left:1px solid var(--line);padding-left:20px;margin-left:-6px}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0;min-height:40px;font-size:14px;font-weight:600;gap:8px;justify-content:center}
+button:hover:not(:disabled){color:var(--teal)}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #41958f;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.symbols{position:absolute;width:0;height:0}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#list>p{margin:8px 0 22px;font-size:14px;color:var(--muted)}
+#help{margin-left:auto}
+.intro,.line,footer{justify-content:space-between}
+.intro{margin-top:clamp(30px,5vh,60px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,4.2vw,56px);line-height:1.13;letter-spacing:-.045em;font-weight:500}
+h2{font-weight:500;font-size:30px;letter-spacing:-.025em;line-height:1.3}
+:lang(zh) h1,:lang(zh) h2{letter-spacing:0;font-weight:600}
+.local{font-size:14px;color:var(--teal);gap:7px}
+.local svg{width:16px}
+.sub{font-size:17px;margin:12px 0 32px;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(320px,1fr);gap:clamp(36px,5vw,76px);align-items:start}
+.tabs{gap:30px;border-bottom:1px solid var(--line)}
+.tabs button{color:var(--muted);font-size:15px;padding:4px 0 14px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs [aria-pressed=true]{color:var(--teal);border-color:currentColor}
+.field{margin-top:20px}
+#teaching{color:var(--warn);font-size:13px;text-align:right}
+#issue{font-size:14px;margin-top:12px;color:var(--warn)}
+label{font-weight:600;font-size:15px}
+#source{color:var(--teal);font-size:13px;min-height:24px;text-decoration:underline;text-underline-offset:3px}
+textarea{display:block;resize:vertical;width:100%;min-height:72px;background:white;padding:12px 15px;border:1px solid #bccbd1;border-radius:8px;margin-top:7px;line-height:1.5}
+textarea::placeholder{color:#687986}
+textarea[aria-invalid=true]{border-color:var(--warn)}
+.actions{margin-top:23px;gap:26px}
+.primary,#export,.outline{height:46px;border-radius:7px;padding:0 23px;font-size:15px}
+.primary{background:var(--teal);color:white}
+.primary:hover:not(:disabled){background:#004e49;color:white}
+#reset,footer,.note,small{color:var(--muted)}
+aside{background:var(--pale);padding:30px 32px 32px;border-radius:14px;scroll-margin-top:18px;outline:none}
+#summary{gap:9px;font-weight:600;padding:12px 0 19px;color:var(--muted);overflow-wrap:anywhere}
+#summary.good,.good svg{color:var(--teal)}
+#summary.bad,.bad svg{color:var(--warn)}
+.item{gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:16px 0;min-height:56px}
+.item svg{margin-top:2px;width:20px;height:20px}
+.item div{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.item p,.note,small{font-weight:400;font-size:14px;color:var(--muted);margin-top:4px}
+.note{border-top:1px solid var(--line);margin:0 0 20px;padding-top:18px}
+#export,.outline{border:1px solid #8ca8ad;color:var(--ink);width:100%;background:white}
+#export svg:last-child{width:15px;margin-left:4px}
+#export[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#menu{padding:8px 0 0}
+#menu button{width:100%;justify-content:start;padding-left:10px;border-bottom:1px solid var(--line)}
+small{display:block;font-size:13px;margin-top:10px}
+footer{margin:42px 0 18px;border-top:1px solid var(--line);padding:14px 0;font-size:13px}
+footer button{font-size:13px}
+dialog{width:min(530px,93vw);border:0;border-radius:14px;color:inherit;padding:26px;max-height:85vh}
+dialog::backdrop{background:#112d4166}
+#dismiss{width:40px}
+dialog p,dialog .outline{margin-top:16px;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:900px){
+.wrap{width:92%}.workspace{gap:24px}aside{padding:22px}.tabs{gap:18px}.tabs button{font-size:14px}}
+@media(max-width:760px){
+.wrap{width:90%}.expanded{display:none}.bar{height:62px;gap:17px}.brand{font-size:24px}
+.intro{margin-top:25px;flex-wrap:wrap;gap:12px}.local{font-size:13px}
+.sub{font-size:15px;margin:10px 0 24px}
+.workspace{display:flex;flex-direction:column;gap:26px}.editor,aside{width:100%}
+.tabs{justify-content:space-between;gap:6px}.tabs button{font-size:clamp(12px,3.4vw,15px);gap:3px}
+.tabs svg{width:15px}.field{margin-top:16px}textarea{padding:10px;font-size:16px}
+h1{font-size:clamp(29px,7.7vw,40px)}h2{font-size:26px}
+.actions{margin-top:17px}footer{margin-top:28px}.primary{flex:1}#reset{padding-right:10px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+<symbol id="yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3zM12 9v4m0 3.5v.1"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1.8 7M3.5 4v6h6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<div class="brand">PAHF</div><div class="expanded">Pre-analysis Hardening Framework</div>
+<button id="help"><svg><use href="#book"/></svg><span data-label="guide"></span></button>
+<button id="lang"><svg><use href="#globe"/></svg><span>中文</span></button>
+</div></header>
+<main class="wrap">
+<noscript>Enable JavaScript to run this offline checker. 请启用 JavaScript。</noscript>
+<div class="intro"><h1 data-label="title"></h1><span class="local"><svg><use href="#lock"/></svg><span data-label="local"></span></span></div>
+<p class="sub" data-label="sub"></p>
+<div class="workspace">
+<section class="editor">
+<div class="tabs" role="group">
+<button data-mode="0" data-label="example"></button>
+<button data-mode="1" data-label="revised"></button>
+<button data-mode="2"><svg><use href="#plus"/></svg><span data-label="draft"></span></button>
+</div>
+<div class="field"><div class="line"><label for="claim" data-label="claim"></label><span id="teaching" data-label="teaching"></span></div>
+<textarea id="claim" rows="2" maxlength="10000" spellcheck="false" autocomplete="off"></textarea></div>
+<div class="field"><div class="line"><label for="evidence" data-label="evidence"></label>
+<button id="source" data-label="source"></button></div>
+<textarea id="evidence" rows="4" maxlength="30000" spellcheck="false" autocomplete="off"></textarea></div>
+<div class="field"><label for="limit" data-label="limit"></label>
+<textarea id="limit" rows="2" maxlength="10000" spellcheck="false" autocomplete="off"></textarea></div>
+<p id="issue" role="alert" hidden></p>
+<div class="actions">
+<button class="primary" id="run"><svg><use href="#yes"/></svg><span data-label="run"></span></button>
+<button id="reset"><svg><use href="#refresh"/></svg><span data-label="reset"></span></button>
+</div>
+</section>
+<aside tabindex="-1" id="results">
+<h2 data-label="results"></h2>
+<div aria-live="polite" aria-atomic="true" id="summary"></div>
+<div id="list"></div>
+<p class="note" data-label="scope"></p>
+<button id="export" aria-expanded="false" aria-controls="menu" disabled><svg><use href="#download"/></svg><span data-label="download"></span><svg><use href="#down"/></svg></button>
+<div id="menu" hidden>
+<button data-file="zip" data-label="zip"></button><button data-file="txt" data-label="txt"></button><button data-file="json" data-label="json"></button>
+<small data-label="privacy"></small>
+</div>
+</aside>
+</div>
+<footer><span>PAHF Web Pilot · 1.0</span><button id="feedback" data-label="feedback"></button></footer>
+</main>
+<dialog id="info" aria-labelledby="heading"><div class="line"><h2 id="heading"></h2><button id="dismiss"><svg><use href="#close"/></svg></button></div>
+<div id="body"></div></dialog>
+<script>
+'use strict';
+const pilot = {"rules":"{\n  \"spec_version\": \"0.1.0\",\n  \"package_name\": \"single_claim_pilot\",\n  \"exclude\": {\n    \"paths\": [\n      \"SEAL.json\"\n    ]\n  },\n  \"gates\": [\n    {\n      \"gate_id\": \"F1_files\",\n      \"category\": \"format\",\n      \"family\": \"file-manifest completeness\",\n      \"checks\": \"All required files are present, nonempty and listed once.\",\n      \"does_not_check\": \"File presence does not verify content or exclude undeclared scientific assumptions.\",\n      \"params\": {\n        \"manifest\": \"SHA256SUMS.manifest\",\n        \"required_paths\": [\n          \"CLAIMS_REGISTRY.csv\",\n          \"claim.txt\",\n          \"evidence.txt\",\n          \"WORDING_BANLIST.txt\",\n          \"gates/gate_spec.json\"\n        ]\n      }\n    },\n    {\n      \"gate_id\": \"F2_integrity\",\n      \"category\": \"format\",\n      \"family\": \"digest and checksum agreement\",\n      \"checks\": \"Compare file bytes with the local manifest and seal.\",\n      \"does_not_check\": \"A fresh snapshot is only a baseline. It gives no timestamp or proof of authorship.\",\n      \"params\": {\n        \"manifest\": \"SHA256SUMS.manifest\",\n        \"seal\": \"SEAL.json\"\n      }\n    },\n    {\n      \"gate_id\": \"F3_wording\",\n      \"category\": \"format\",\n      \"family\": \"wording banlist\",\n      \"checks\": \"Check claim.txt for the supplied English and Chinese phrases, ignoring case.\",\n      \"does_not_check\": \"This is literal matching, not a scientific or contextual assessment.\",\n      \"params\": {\n        \"banlist\": \"WORDING_BANLIST.txt\",\n        \"scan_paths\": [\n          \"claim.txt\"\n        ]\n      }\n    },\n    {\n      \"gate_id\": \"N1_boundary\",\n      \"category\": \"numeric\",\n      \"family\": \"claim-registry closure\",\n      \"checks\": \"Each claim has a unique ID, a nonblank limit and a listed evidence file.\",\n      \"does_not_check\": \"No values are recomputed. This check cannot judge whether the claim is correct or the limit adequate.\",\n      \"params\": {\n        \"registry\": \"CLAIMS_REGISTRY.csv\",\n        \"required_columns\": [\n          \"claim_id\",\n          \"supporting_artifact\",\n          \"does_NOT_support\"\n        ],\n        \"closure_column\": \"does_NOT_support\",\n        \"artifact_column\": \"supporting_artifact\",\n        \"manifest\": \"SHA256SUMS.manifest\"\n      }\n    }\n  ]\n}\n","phrases":"clinically validated\nproves causation\nguarantees accuracy\n已获临床验证\n证明因果关系\n保证准确性\n","source":"Paired fields available (patients / fields):\nSPARC-MIF-01: 11 / 22\nSPARC-MIF-02: 11 / 22\nSPARC-MIF-03: 9 / 18\n\nAdapted counts only, from expected/primary_icc.tsv.\nChuan-Xin Duan & Lang Yang, Within-biopsy FOV repeatability audit, v1.0.0.\nhttps://doi.org/10.5281/zenodo.21759803\nUnderlying data: https://doi.org/10.5281/zenodo.19123188\nCC BY 4.0: https://creativecommons.org/licenses/by/4.0/\nNo patient records. The example claims are teaching prompts, not source findings.\n","feedback":"PAHF pilot 1  |  Optional local notes  |  可选试用记录\n\nKeep this file locally unless you decide to share it. No endorsement is\nrequested. Do not include patient data, confidential text or machine paths.\n请勿填写患者信息、保密内容或本机路径。无需提供正面评价，不会自动发送。\n\nDate / 日期:\nPilot revision or ZIP checksum / 版本或压缩包校验值:\nSystem, Python, window or terminal / 环境与入口:\nWhat did you try? Example only / adapted draft / own workflow / could not run\n实际试了什么？仅示例、改写示例、自有研究流程或未能运行：\nBefore checking, what were you planning to do? / 核查前的计划：\nWhat did you observe, including any false alarms or missed issues? / 发现或误报、漏报：\nWhat did you change or leave unchanged, and why? / 有无改动，为什么：\nWhat was difficult or missing? / 遇到的困难或缺少的功能：\n\nA demo is not institutional adoption. Request separate written permission\nbefore quoting someone's feedback or naming them or their institution.\n演示不等于机构采用。对外引用他人反馈或披露姓名、机构前请另行获得书面许可。\n"};
+// Browser implementation of the single-claim pilot, not the general PAHF engine.
+const spec = JSON.parse(pilot.rules);
+const phrases = pilot.phrases.trim().split(/\r?\n/);
+const bytes = new TextEncoder();
+const manifest = 'SHA256SUMS.manifest';
+async function digest(text) {
+  const hash = await crypto.subtle.digest('SHA-256', bytes.encode(text));
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2,'0')).join('');
+}
+
+function inputError([claim, evidence, limit]) {
+  if (!claim) return [0, 'missingClaim'];
+  if (!evidence) return [1, 'missingEvidence'];
+  const index = [claim, evidence, limit].findIndex(x => x.includes('\0'));
+  if (index !== -1) return [index,'nul'];
+  if (/^[=+@＝＋－＠-]/.test(limit)) return [2, 'formula'];
+}
+
+function registry(limit) {
+  return '"claim_id","supporting_artifact","does_NOT_support"\n"C1","evidence.txt","' +
+         limit.replaceAll('"','""') + '"\n';
+}
+
+function makeFiles([claim, evidence, limit]) {
+  return {
+    'gates/gate_spec.json': pilot.rules, 'WORDING_BANLIST.txt': pilot.phrases,
+    'claim.txt': claim + '\n', 'evidence.txt': evidence + '\n', 'CLAIMS_REGISTRY.csv': registry(limit)
+  };
+}
+
+async function seal(files) {
+  const names = Object.keys(files).sort();
+  const lines = await Promise.all(names.map(async name => (await digest(files[name]))+'  '+name+'\n'));
+  files[manifest] = lines.join('');
+  files['SEAL.json'] = JSON.stringify({
+    manifest, manifest_sha256: await digest(files[manifest]), n_declared_paths: names.length,
+    note:'Local snapshot only; no trusted timestamp.'
+  },null,2)+'\n';
+}
+
+// Check the in-memory package before download. Do not conflate a fresh seal
+// with a subsequent independent verification of a saved file.
+async function inspect(files, limit) {
+  const required = spec.gates[0].params.required_paths;
+  const rows = files[manifest].trimEnd().split('\n').map(s => s.split('  '));
+  const names = new Set(rows.map(([,name]) => name));
+  const tracked = Object.keys(files).filter(n => ![manifest,'SEAL.json'].includes(n));
+  const complete = names.size === rows.length && names.size === tracked.length &&
+    required.every(n => names.has(n)) && tracked.every(n => names.has(n) && Boolean(files[n]));
+  const sealData = JSON.parse(files['SEAL.json']);
+  const intact = complete && await digest(files[manifest]) === sealData.manifest_sha256 &&
+    (await Promise.all(rows.map(async ([hash,name]) => hash === await digest(files[name])))).every(Boolean);
+  const hits = [];
+  files['claim.txt'].split(/[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/).forEach((line,i) => {
+    phrases.forEach(phrase => {
+      if (line.toLowerCase().includes(phrase.toLowerCase())) hits.push({line:i+1, phrase});
+    });
+  });
+  // Only the fixed, single C1 record built above is supported here.
+  const closed = Boolean(limit && names.has('evidence.txt') && files['evidence.txt'] &&
+    files['CLAIMS_REGISTRY.csv'] === registry(limit));
+  const pass = {F1_files:complete,F2_integrity:intact,F3_wording:!hits.length,N1_boundary:closed};
+  const gates = spec.gates.map(({gate_id, category, checks, does_not_check}) =>
+    ({gate_id,category,checks,does_not_check,status:pass[gate_id]?'PASS':'FAIL'}));
+  return {gates,hits};
+}
+
+// ZIP32, stored entries only. Filenames are fixed ASCII; user input is data only.
+// CRC-32 is required by ZIP readers; SHA-256 in the separate PAHF manifest is
+// computed by the browser, not by this container writer.
+function bundle(entries) {
+  const parts = [], directory = [];
+  let offset = 0, size = 0;
+  function header(length, fields) {
+    const buffer = new DataView(new ArrayBuffer(length));
+    for (const [pos,value,width] of fields) {
+      if (width === 4) buffer.setUint32(pos,value,true);
+      else buffer.setUint16(pos,value,true);
+    }
+    return buffer.buffer;
+  }
+  for (const [path,text] of Object.entries(entries)) {
+    const name = bytes.encode(path), data = bytes.encode(text);
+    let crc = -1;
+    for (const b of data) {
+      crc ^= b;
+      for (let i=0; i<8; i++) crc = (crc>>>1) ^ ((crc&1) ? 0xedb88320 : 0);
+    }
+    const common = [[4,20],[12,33],[14,~crc,4],[18,data.length,4],[22,data.length,4],[26,name.length]];
+    parts.push(header(30,[[0,0x04034b50,4],...common]),name,data);
+    directory.push(header(46,[[0,0x02014b50,4],[4,20],
+      ...common.map(([p,v,w])=>[p+2,v,w]),[42,offset,4]]),name);
+    offset += 30+name.length+data.length;
+    size += 46+name.length;
+  }
+  const n = Object.keys(entries).length;
+  const end = header(22,[[0,0x06054b50,4],[8,n],[10,n],[12,size,4],[16,offset,4]]);
+  return new Blob([...parts,...directory,end], {type:'application/zip'});
+}
+
+const $ = id => document.getElementById(id);
+const fields = ['claim','evidence','limit'].map($);
+const tabs = Array.from(document.querySelectorAll('[data-mode]'));
+const vocabulary = {
+  title:['Research claim checker','研究陈述核查'],
+  guide:['Guide','使用指南'],local:['Runs locally','仅在本机运行'],
+  sub:['Review a statement, its supporting evidence and what the evidence cannot establish.','核对一句研究陈述、支持它的证据，以及这些证据不能说明什么。'],
+  example:['HCC example','肝癌示例'],revised:['Revised example','修改示例'],draft:['My draft','我的草稿'],
+  claim:['Research claim','研究陈述'],evidence:['Evidence and source','证据及出处'],limit:['Limitations','证据局限'],
+  source:['View source','查看来源'],run:['Run checks','开始核查'], reset:['Reset','重置'],
+  teaching:['Intentional overstatement','故意夸大的教学示例'],
+  results:['Check results','核查结果'],scope:['These checks do not verify scientific accuracy.','本工具不判断科学结论是否正确。'],
+  download:['Download report','下载报告'],feedback:['Trial feedback','试用反馈'],
+  zip:['Full snapshot (.zip)','完整快照（ZIP）'],txt:['Text report (.txt)','文字报告（TXT）'],json:['Structured report (.json)','结构化报告（JSON）'],
+  privacy:['Includes your text. Review before sharing.','包含输入原文，请核对后再分享。'],
+  ph0:['Enter one claim or planned comparison.','填写一条研究陈述或拟开展的比较。'],
+  ph1:['Add an aggregate finding and its source. No patient information.','请填写汇总结果和出处，不要输入患者信息。'],
+  ph2:['What can’t this evidence establish?','这些证据不能说明什么？'],
+  F1_files:['Required files','必要文件'],F2_integrity:['File integrity','文件完整性'],
+  F3_wording:['Wording','措辞'],N1_boundary:['Limitations','局限说明'],
+  F1note:['Required documents are missing or empty.','必要文件缺失或为空。'],
+  F2note:['Snapshot verification failed.','快照校验失败。'],
+  N1note:['Describe what the evidence cannot establish.','请写明证据不能支持的结论。'],
+  good:['No flags on these checks','本次核查未发现提示项'], one:['1 item to review','1 项待复核'], two:['2 items to review','2 项待复核'],
+  review:['Review','请复核'],inClaim:['in the claim.',''],
+  fresh:['Ready to check','等待核查'],busy:['Checking locally…','正在本机核查…'],
+  edit:['Draft changed. Run checks again.','内容已修改，请重新核查。'],
+  confirm:['Reset this tab and discard your edits?','要放弃该页的编辑并重置吗？'],
+  missingClaim:['Enter a research claim first.','请先填写研究陈述。'],
+  missingEvidence:['Add a supporting evidence note.','请补充汇总证据和出处。'],
+  nul:['Remove non-text characters.','请移除空字符。'],
+  formula:['Begin the limitation with words, not a formula or bullet.','局限说明请用文字开头，避免公式和项目符号。'],
+  unsupported:['Cannot verify this package. Use a modern browser on HTTPS or open the downloaded HTML locally.','无法校验快照。请使用新版浏览器通过 HTTPS 访问，或在本地打开下载的 HTML。'],
+  close:['Close','关闭'],wait:['Not checked','尚未核查'],
+  intro:['The liver cancer (HCC) teaching example deliberately overstates the evidence. Only 9 patients, not 11, had paired fields for the third marker. Counts cannot establish clinical validity. Compare the revised example, then try one claim in My draft.',
+    '肝癌教学示例故意夸大了证据。第三个指标只有 9 名患者有配对视野，并非 11 名。人数不能证明临床有效性。可对照修改示例，再到“我的草稿”试写。'],
+  explain:['The browser checks a new five-file snapshot, matches six phrases literally and checks that a limitation is present. It cannot detect every overstatement, interpret negation or recompute results. A matching checksum is not proof of authorship or timing.',
+    '浏览器核对新建快照中的五个文件、匹配六个指定短语，并检查是否写明局限。不能识别所有夸大、判断否定语境或核算统计结果。校验值一致不证明作者身份或时间。'],
+  offline:['Text stays in this tab until you download a copy. Reloading clears edits. Use public or synthetic summaries only. The ZIP includes a package for optional rechecking with the Python engine.',
+    '输入只在当前页中处理，刷新将清空修改。请仅使用公开或模拟的汇总资料。可下载 ZIP 保存原文及供 Python 版复核的文件。'],
+  optional:['Download the optional blank form to record what you tried, errors, and any changes to your plan. This page does not collect feedback. Share it separately only if you choose.','下载空白表，记录操作、误报或漏报，以及研究计划有无变化。本页不收集反馈，是否另行分享由你决定。'],
+  form:['Download feedback form','下载反馈表'],phrases:['Phrases checked','检查的短语'],
+  original:['All three markers are clinically validated.','这三项指标均已获临床验证。'],
+  better:['We will report the number of patients with paired fields for each marker.','比较配对视野时，各指标分别报告可用患者数。'],
+  boundary:['Counts alone do not establish clinical utility.','人数不能说明检测具有临床效用。'],
+  credit:['Teaching example only. Counts adapted from the public HCC study; the claim is illustrative.','仅用于教学。人数摘自公开肝癌研究，示例陈述不是论文结论。'],
+  short:['Use only public or synthetic summaries. No patient details. Refreshing clears edits.','仅用公开或模拟汇总资料，勿填患者信息。刷新页面会清空草稿。']
+};
+let lang = 0, mode = 0, revision = 0, current = null;
+const t = key => vocabulary[key][lang];
+const saved = [null,null,null];
+const values = () => fields.map(x => x.value);
+const sample = () => mode === 2 ? ['','',''] :
+  [t(mode ? 'better':'original'), lang ? pilot.source.trim()
+    .replace('Paired fields available (patients / fields):','可用配对视野（患者人数 / 视野数）：')
+    .replace('Adapted counts only, from','汇总计数摘自')
+    .replace('No patient records. The example claims are teaching prompts, not source findings.',
+             '不含患者记录。示例陈述仅用于教学，不是原文结论。') : pilot.source.trim(),
+    mode ? t('boundary'):''];
+const same = (a,b) => a.every((v,i)=>v===b[i]);
+function icon(id) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use = document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#'+id);
+  svg.setAttribute('aria-hidden','true');
+  svg.append(use);
+  return svg;
+}
+function node(name, text) {
+  const el = document.createElement(name);
+  el.textContent = text;
+  return el;
+}
+function menu(open) {
+  $('menu').hidden = !open;
+  $('export').setAttribute('aria-expanded',String(open));
+}
+function clear(key, bad=false) {
+  revision++;
+  $('issue').hidden = !bad;
+  $('issue').textContent = bad ? t(key) : '';
+  $('teaching').hidden = mode!==0 || fields[0].value!==t('original');
+  current = null;
+  $('run').disabled = key==='busy';
+  $('export').disabled = true;
+  menu(false);
+  fields.forEach(el => el.removeAttribute('aria-invalid'));
+  $('list').replaceChildren();
+  $('summary').className = bad ? 'bad' : '';
+  $('summary').textContent = t(key);
+  $('summary').prepend(icon(bad?'warn':'book'));
+  if (!bad) $('list').append(node('p',t('short')));
+}
+function display(data) {
+  const fails = data.gates.filter(g=>g.status==='FAIL').length;
+  $('summary').className = fails?'bad':'good';
+  $('summary').textContent = fails>2 ? (lang ? fails+' 项待复核':fails+' items to review') :
+    t(['good','one','two'][fails]);
+  $('summary').prepend(icon(fails?'warn':'yes'));
+  $('list').replaceChildren();
+  for (const id of ['F3_wording','N1_boundary','F1_files','F2_integrity']) {
+    const bad = data.gates.find(g=>g.gate_id===id).status==='FAIL';
+    const row = node('div','');
+    row.className = 'item '+(bad?'bad':'good');
+    const title = node('div', t(id));
+    if (bad) {
+      const words = [...new Set(data.hits.map(h=>'“'+h.phrase+'”'))].join(lang?'、':', ');
+      const message = id==='F3_wording' ? t('review')+(lang?'':' ')+words+' '+t('inClaim') : t(id.slice(0,2)+'note');
+      title.append(node('p',message));
+    }
+    const mark = node('span',bad?'FAIL: ':'PASS: ');
+    mark.className='sr';
+    title.prepend(mark);
+    row.append(icon(bad?'warn':'yes'),title);
+    $('list').append(row);
+  }
+}
+async function run(manual) {
+  const inputs = values().map(v=>v.trim());
+  const error = inputError(inputs);
+  if (error) {
+    clear(error[1],true);
+    fields[error[0]].setAttribute('aria-invalid','true');
+    fields[error[0]].setAttribute('aria-describedby','issue');
+    fields[error[0]].after($('issue'));
+    fields[error[0]].focus();
+    return;
+  }
+  clear('busy');
+  const ticket = revision;
+  try {
+    const files = makeFiles(inputs);
+    await seal(files);
+    const data = await inspect(files,inputs[2]);
+    if (ticket!==revision) return;
+    current = {files,data,inputs};
+    display(data);
+    $('export').disabled = data.gates.slice(0,2).some(g=>g.status!=='PASS');
+    $('run').disabled = false;
+  } catch (e) {
+    if (ticket===revision) clear('unsupported',true);
+  }
+  if (manual && ticket===revision && matchMedia('(max-width:760px)').matches) {
+    $('results').focus({preventScroll:true});
+    $('results').scrollIntoView({block:'start'});
+  }
+}
+function loadTab() {
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===mode)));
+  $('source').hidden = mode===2;
+  const input = saved[mode] || sample();
+  fields.forEach((el,i)=>{ el.value=input[i]; el.placeholder=t('ph'+i); });
+  if (!saved[mode] && mode!==2) run(false);
+  else clear('fresh');
+}
+function remember() {
+  saved[mode]=same(values(),sample()) ? null : values();
+}
+function translate() {
+  document.documentElement.lang=lang?'zh-CN':'en';
+  document.title='PAHF · '+t('title');
+  document.querySelectorAll('[data-label]').forEach(e=>e.textContent=t(e.dataset.label));
+  $('lang').lastElementChild.textContent=lang?'English':'中文';
+  $('dismiss').setAttribute('aria-label',t('close'));
+  loadTab();
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+  if (mode===i) return;
+  remember();
+  mode=i;
+  loadTab();
+});
+fields.forEach(el=>el.oninput=()=>clear('edit'));
+$('run').onclick=()=>run(true);
+$('reset').onclick=()=>{
+  if (same(values(),sample()) || confirm(t('confirm'))) {
+    saved[mode]=null;
+    loadTab();
+  }
+};
+$('lang').onclick=()=>{
+  const checked=Boolean(current);
+  remember();
+  lang=1-lang;
+  translate();
+  if (checked && saved[mode]) run(false);
+};
+function download(name,blob) {
+  const a = document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(blob);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function exportReport(ext) {
+  if (!current) return;
+  const {files,data,inputs}=current;
+  const report={tool:'PAHF Web Pilot 1.0', profile:spec.package_name,
+    template:['hcc-example','revised-example','draft'][mode],
+    edited:!same(values(),sample()), claim:inputs[0], evidence:inputs[1],
+    limitation:inputs[2], ...data, manifest_sha256:JSON.parse(files['SEAL.json']).manifest_sha256};
+  const json=JSON.stringify(report,null,2)+'\n';
+  const text=[report.tool, t('scope'), '', ...['claim','evidence','limit'].map((key,i)=>t(key)+': '+inputs[i]+'\n'),
+    ...data.gates.map(g=>g.status+'  '+g.gate_id+'  '+t(g.gate_id)),
+    ...data.hits.map(h=>'claim.txt:'+h.line+'  '+h.phrase),'', 'Manifest SHA-256: '+report.manifest_sha256,
+    'python -m pahf check --package-root package',''].join('\n');
+  const entries={'report.txt':text,'report.json':json};
+  for (const [path,body] of Object.entries(files)) entries['package/'+path]=body;
+  const blob=ext==='zip'?bundle(entries):new Blob([ext==='json'?json:text],
+    {type:ext==='json'?'application/json':'text/plain;charset=utf-8'});
+  download('PAHF-'+report.template+'.'+ext,blob);
+  menu(false);
+  $('export').focus();
+}
+$('export').onclick=()=>{menu($('menu').hidden); if (!$('menu').hidden) $('menu').firstElementChild.focus();};
+document.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>exportReport(b.dataset.file));
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape' && !$('menu').hidden) {menu(false);$('export').focus();}
+});
+function info(heading, paragraphs) {
+  $('heading').textContent=t(heading);
+  $('body').replaceChildren(...paragraphs.map(p=>node('p',p)));
+  $('info').showModal();
+}
+$('help').onclick=()=>info('guide',[t('intro'),t('explain'),t('phrases')+': '+phrases.join(' · '),t('offline')]);
+$('source').onclick=()=>info('source',[t('credit'),pilot.source]);
+$('feedback').onclick=()=>{
+  info('feedback',[t('optional')]);
+  const get=node('button',t('form'));
+  get.className='outline';
+  get.onclick=()=>download('PAHF-feedback.txt',new Blob(['\ufeff',pilot.feedback.replace('PAHF pilot 1','PAHF Web Pilot 1.0').replace('Python, window or terminal','browser and version').replace('环境与入口','浏览器与版本')],{type:'text/plain;charset=utf-8'}));
+  $('body').append(get);
+};
+$('dismiss').onclick=()=>$('info').close();
+translate();
+
+</script></body></html>
